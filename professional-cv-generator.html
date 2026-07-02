@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional CV Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+    body {
+        font-family: "Poppins", sans-serif;
+        background: #f0f4f8;
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 900px;
+        background: #fff;
+        margin: 40px auto;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+        color: #007bff;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    label {
+        font-weight: 600;
+        margin-top: 10px;
+        display: block;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .photo-upload {
+        text-align: right;
+        margin-bottom: 10px;
+    }
+
+    img#photoPreview {
+        width: 120px;
+        height: 120px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 2px solid #007bff;
+        margin-top: 8px;
+    }
+
+    .add-btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 4px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        margin: 5px 0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+    }
+
+    table th, table td {
+        border: 1px solid black;
+        padding: 8px;
+        text-align: left;
+    }
+
+    table th {
+        background-color: #e9ecef;
+    }
+
+    button#generateBtn {
+        display: block;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-size: 18px;
+        margin: 25px auto 0;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button#generateBtn:hover {
+        background-color: #0056b3;
+        transform: scale(1.05);
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Professional CV Generator</h1>
+
+    <div class="photo-upload">
+        <label>Profile Photo:</label>
+        <input type="file" id="photo" accept="image/*" onchange="previewPhoto(event)">
+        <img id="photoPreview" src="">
+    </div>
+
+    <label>Full Name:</label>
+    <input type="text" id="name" placeholder="Your full name">
+
+    <label>Description:</label>
+    <textarea id="description" rows="2" placeholder="I am a BSCS 5th semester student and looking for internships in web development."></textarea>
+
+    <label>Email:</label>
+    <input type="email" id="email" placeholder="example@email.com">
+
+    <label>Phone Number(s):</label>
+    <div id="phoneContainer">
+        <input type="text" class="phone" placeholder="Phone number">
+    </div>
+    <button class="add-btn" type="button" onclick="addPhone()">+ Add another phone</button>
+
+    <label>Address:</label>
+    <input type="text" id="address" placeholder="Your address">
+
+    <h3 style="color:#007bff; margin-top:20px;">Academic Records</h3>
+    <div id="academicTableContainer">
+        <table id="academicTable">
+            <thead>
+                <tr>
+                    <th>Education Level</th>
+                    <th>Institute</th>
+                    <th>Year</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input type="text" placeholder="BSCS"></td>
+                    <td><input type="text" placeholder="University name"></td>
+                    <td><input type="text" placeholder="2022-2026"></td>
+                    <td><input type="text" placeholder="85%"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <button class="add-btn" type="button" onclick="addAcademicRow()">+ Add Academic Record</button>
+
+    <h3>Experience</h3>
+    <div id="experienceContainer">
+        <input type="text" class="experience" placeholder="Your experience (e.g. Web Developer Intern at ABC)">
+    </div>
+    <button class="add-btn" type="button" onclick="addExperience()">+ Add Experience</button>
+
+    <h3>Skills</h3>
+    <div id="skillsContainer">
+        <input type="text" class="skill" placeholder="Your skill (e.g. HTML, CSS, JavaScript)">
+    </div>
+    <button class="add-btn" type="button" onclick="addSkill()">+ Add Skill</button>
+
+    <h3>Languages</h3>
+    <div id="languageContainer">
+        <input type="text" class="language" placeholder="Language (e.g. English, Urdu)">
+    </div>
+    <button class="add-btn" type="button" onclick="addLanguage()">+ Add Language</button>
+
+    <button id="generateBtn" onclick="generateCV()">Generate CV (PDF)</button>
+</div>
+
+<script>
+    const { jsPDF } = window.jspdf;
+    let photoBase64 = "";
+
+    function previewPhoto(event) {
+        const reader = new FileReader();
+        reader.onload = function () {
+            document.getElementById("photoPreview").src = reader.result;
+            photoBase64 = reader.result;
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function addPhone() {
+        const div = document.createElement("div");
+        div.innerHTML = `<input type="text" class="phone" placeholder="Phone number">`;
+        document.getElementById("phoneContainer").appendChild(div);
+    }
+
+    function addAcademicRow() {
+        const table = document.getElementById("academicTable").getElementsByTagName('tbody')[0];
+        const row = table.insertRow();
+        row.innerHTML = `
+            <td><input type="text" placeholder="Education Level"></td>
+            <td><input type="text" placeholder="Institute"></td>
+            <td><input type="text" placeholder="Year"></td>
+            <td><input type="text" placeholder="Percentage"></td>`;
+    }
+
+    function addExperience() {
+        const div = document.createElement("div");
+        div.innerHTML = `<input type="text" class="experience" placeholder="Your experience">`;
+        document.getElementById("experienceContainer").appendChild(div);
+    }
+
+    function addSkill() {
+        const div = document.createElement("div");
+        div.innerHTML = `<input type="text" class="skill" placeholder="Your skill">`;
+        document.getElementById("skillsContainer").appendChild(div);
+    }
+
+    function addLanguage() {
+        const div = document.createElement("div");
+        div.innerHTML = `<input type="text" class="language" placeholder="Language">`;
+        document.getElementById("languageContainer").appendChild(div);
+    }
+
+    function generateCV() {
+        const doc = new jsPDF();
+
+        let y = 20;
+        const name = document.getElementById("name").value || "Your Name";
+        const description = document.getElementById("description").value;
+        const email = document.getElementById("email").value;
+        const phones = [...document.querySelectorAll(".phone")].map(p => p.value).filter(Boolean);
+        const address = document.getElementById("address").value;
+
+        // Header
+        doc.setFontSize(22);
+        doc.setTextColor(0, 123, 255);
+        doc.text(name, 20, y);
+        if (photoBase64) doc.addImage(photoBase64, "JPEG", 150, 10, 50, 50);
+        y += 20;
+
+        doc.setDrawColor(0);
+        doc.setTextColor(0);
+        doc.setFontSize(12);
+        doc.text("Description:", 20, y);
+        y += 8;
+        doc.setDrawColor(0);
+        doc.rect(20, y, 170, 20);
+        doc.text(doc.splitTextToSize(description, 160), 25, y + 8);
+        y += 30;
+
+        // Contact info boxes
+        const box = (label, text, x, y, w) => {
+            doc.setFontSize(12);
+            doc.text(label, x, y - 3);
+            doc.rect(x, y, w, 10);
+            doc.text(text, x + 3, y + 7);
+        };
+        box("Email:", email, 20, y, 80);
+        box("Phone:", phones.join(" | "), 110, y, 80);
+        y += 20;
+        box("Address:", address, 20, y, 170);
+        y += 25;
+
+        // Academic Records
+        doc.setFontSize(14);
+        doc.setTextColor(0, 123, 255);
+        doc.text("Academic Records", 20, y);
+        y += 10;
+        doc.setTextColor(0);
+        doc.setFontSize(11);
+
+        const table = document.querySelector("#academicTable tbody");
+        const rows = [...table.rows].map(r => [...r.cells].map(c => c.firstChild.value));
+
+        let startY = y + 5;
+        doc.setFont("helvetica", "bold");
+        doc.rect(20, startY, 170, rows.length * 10 + 10);
+        doc.text("Education Level | Institute | Year | %", 25, startY + 8);
+        doc.setFont("helvetica", "normal");
+
+        let ty = startY + 20;
+        rows.forEach(r => {
+            doc.text(`${r[0]} | ${r[1]} | ${r[2]} | ${r[3]}`, 25, ty);
+            ty += 10;
+        });
+        y = ty + 10;
+
+        // Lists (Experience, Skills, Languages)
+        const makeList = (title, selector) => {
+            const items = [...document.querySelectorAll(selector)].map(i => i.value).filter(Boolean);
+            if (items.length === 0) return;
+            doc.setFontSize(13);
+            doc.setTextColor(0, 123, 255);
+            doc.text(title, 20, y);
+            y += 8;
+            doc.setTextColor(0);
+            doc.setFont("helvetica", "normal");
+            items.forEach((i, idx) => {
+                doc.text(`${idx + 1}. ${i}`, 25, y);
+                y += 8;
+            });
+            y += 8;
+        };
+
+        makeList("Experience", ".experience");
+        makeList("Skills", ".skill");
+        makeList("Languages", ".language");
+
+        doc.save(`${name.replace(/\s+/g, "_")}_CV.pdf`);
+    }
+</script>
+</body>
+</html>
