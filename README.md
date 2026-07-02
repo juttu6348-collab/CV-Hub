@@ -122,7 +122,7 @@ This project demonstrates:
 
 **Usman Jutt**
 
-GitHub: https://github.com/juttu
+GitHub: https://github.com/juttu6348-collab
 
 ---
 
